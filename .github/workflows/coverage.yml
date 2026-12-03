@@ -49,7 +49,9 @@ jobs:
           path: antes
       - name: Preparar inventario de la versión anterior
         working-directory: .
-        run: python scripts/incluir_fuentes_cobertura.py antes/gameon_mobile
+        run: |
+          cp gameon_mobile/test/features/reservas/reservas_list_view_test.dart antes/gameon_mobile/test/features/reservas/reservas_list_view_test.dart
+          python scripts/incluir_fuentes_cobertura.py antes/gameon_mobile
       - name: Instalar dependencias de la versión anterior
         working-directory: antes/gameon_mobile
         run: flutter pub get
