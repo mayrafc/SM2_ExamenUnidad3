@@ -47,14 +47,20 @@ jobs:
           repository: ${{ steps.baseline.outputs.repository }}
           ref: ${{ steps.baseline.outputs.ref }}
           path: antes
-      - name: Medir antes de las pruebas nuevas
+      - name: Preparar inventario de la versión anterior
+        working-directory: .
+        run: python scripts/incluir_fuentes_cobertura.py antes/gameon_mobile
+      - name: Instalar dependencias de la versión anterior
         working-directory: antes/gameon_mobile
+        run: flutter pub get
+      - name: Ejecutar pruebas anteriores con cobertura
+        working-directory: antes/gameon_mobile
+        run: flutter test --no-pub --coverage --reporter expanded
+      - name: Calcular umbrales y publicar cobertura anterior
+        working-directory: .
         run: |
-          python ../../scripts/incluir_fuentes_cobertura.py .
-          flutter pub get
-          flutter test --no-pub --coverage --reporter expanded
-          python ../../scripts/cobertura_por_capa.py coverage/lcov.info --record-baseline --report-only --thresholds "$RUNNER_TEMP/umbrales.json" --output coverage --title "Cobertura anterior a las pruebas nuevas"
-          cat coverage/resumen.md >> "$GITHUB_STEP_SUMMARY"
+          python scripts/cobertura_por_capa.py antes/gameon_mobile/coverage/lcov.info --record-baseline --report-only --thresholds "$RUNNER_TEMP/umbrales.json" --output antes/gameon_mobile/coverage --title "Cobertura anterior a las pruebas nuevas"
+          cat antes/gameon_mobile/coverage/resumen.md >> "$GITHUB_STEP_SUMMARY"
       - name: Preparar aplicación actual e inventario completo
         run: |
           python ../scripts/incluir_fuentes_cobertura.py .
